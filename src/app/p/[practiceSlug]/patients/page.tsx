@@ -1,16 +1,20 @@
 import { workspacePage, can } from "@/lib/page";
-import { searchPatients } from "@/lib/services/patients";
+import { listPatients } from "@/lib/services/patients";
 import { PatientsPanel } from "@/components/patients-panel";
 import { Restricted } from "@/components/ui";
 import { translate } from "@/lib/i18n";
 import { rateLimit } from "@/lib/rate-limit";
+
+function firstSearchValue(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] ?? "" : value ?? "";
+}
 
 export default async function PatientsPage({
   params,
   searchParams,
 }: {
   params: Promise<{ practiceSlug: string }>;
-  searchParams: Promise<{ q?: string; status?: string }>;
+  searchParams: Promise<{ q?: string | string[]; status?: string | string[]; page?: string | string[] }>;
 }) {
   const { practiceSlug } = await params;
   const query = await searchParams;
@@ -21,18 +25,34 @@ export default async function PatientsPage({
   if (!rateLimit(`search:${workspace.user.id}`, 80, 60_000)) {
     return <Restricted title={translate(messages, "common.errorTitle")} lead={translate(messages, "errors.rateLimited")} />;
   }
-  const rawQuery = Array.isArray(query.q) ? query.q[0] ?? "" : query.q ?? "";
-  const searchQuery = rawQuery.trim();
-  const status = query.status === "archived" || query.status === "all" ? query.status : "active";
-  const patients = searchQuery ? await searchPatients(workspace, searchQuery, status) : [];
+  const searchQuery = firstSearchValue(query.q).trim();
+  const statusParam = firstSearchValue(query.status);
+  const status = statusParam === "archived" || statusParam === "all" ? statusParam : "active";
+  const requestedPage = Number.parseInt(firstSearchValue(query.page) || "1", 10);
+  const result = await listPatients(workspace, {
+    query: searchQuery,
+    status,
+    page: Number.isFinite(requestedPage) ? requestedPage : 1,
+  });
   return (
     <PatientsPanel
       slug={workspace.slug}
-      patients={patients}
+      patients={result.patients.map((patient) => ({
+        id: patient.id,
+        fileId: patient.fileId,
+        firstName: patient.firstName,
+        surname: patient.surname,
+        phone: patient.phone,
+        status: patient.status,
+        dateOfBirth: patient.dateOfBirth,
+      }))}
       canCreate={can(workspace, "patients.create")}
       query={searchQuery}
       status={status}
-      searched={Boolean(searchQuery)}
+      page={result.page}
+      pageCount={result.pageCount}
+      total={result.total}
+      pageSize={result.pageSize}
     />
   );
 }

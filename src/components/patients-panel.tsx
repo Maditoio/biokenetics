@@ -19,26 +19,44 @@ type PatientRow = {
   dateOfBirth: string;
 };
 
+function patientsHref(slug: string, query: string, status: string, page: number) {
+  const params = new URLSearchParams();
+  if (query) params.set("q", query);
+  if (status && status !== "active") params.set("status", status);
+  if (page > 1) params.set("page", String(page));
+  const search = params.toString();
+  return `/p/${slug}/patients${search ? `?${search}` : ""}`;
+}
+
 export function PatientsPanel({
   slug,
   patients,
   canCreate,
   query,
   status,
-  searched,
+  page,
+  pageCount,
+  total,
+  pageSize,
 }: {
   slug: string;
   patients: PatientRow[];
   canCreate: boolean;
   query: string;
   status: string;
-  searched: boolean;
+  page: number;
+  pageCount: number;
+  total: number;
+  pageSize: number;
 }) {
   const t = useT();
   const messages = useMessages();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [dirty, setDirty] = useState(false);
+  const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
+  const to = total === 0 ? 0 : from + patients.length - 1;
+  const filtered = Boolean(query) || status !== "active";
 
   return (
     <>
@@ -53,7 +71,7 @@ export function PatientsPanel({
           </button>
         ) : null}
       </div>
-      <form className="table-toolbar" method="get">
+      <form className="table-toolbar" method="get" action={`/p/${slug}/patients`}>
         <div className="search-wrap">
           <input
             className="input-pill"
@@ -71,20 +89,15 @@ export function PatientsPanel({
         <button className="btn btn-secondary" type="submit">
           {t("common.search")}
         </button>
-        {searched ? (
+        {filtered ? (
           <Link className="btn btn-ghost" href={`/p/${slug}/patients`}>
             {t("common.clear")}
           </Link>
         ) : null}
       </form>
-      {!searched ? (
+      {patients.length === 0 ? (
         <div className="empty-state card">
-          <h2 className="heading">{t("patients.searchPrompt")}</h2>
-          <p className="muted">{t("patients.searchPromptLead")}</p>
-        </div>
-      ) : patients.length === 0 ? (
-        <div className="empty-state card">
-          <h2 className="heading">{t("patients.empty")}</h2>
+          <h2 className="heading">{query ? t("patients.empty") : t("patients.emptyList")}</h2>
         </div>
       ) : (
         <div className="table-card">
@@ -123,7 +136,28 @@ export function PatientsPanel({
             </tbody>
           </table>
           <div className="table-footer">
-            <span className="muted">{patients.length}</span>
+            <span className="muted">{t("common.pageOf", { from, to, total })}</span>
+            <nav className="table-pager" aria-label={t("patients.pagination")}>
+              {page > 1 ? (
+                <Link className="btn btn-ghost btn-sm" href={patientsHref(slug, query, status, page - 1)}>
+                  {t("common.previous")}
+                </Link>
+              ) : (
+                <span className="btn btn-ghost btn-sm" aria-disabled="true">
+                  {t("common.previous")}
+                </span>
+              )}
+              <span className="muted">{t("common.pageStatus", { page, pages: pageCount })}</span>
+              {page < pageCount ? (
+                <Link className="btn btn-ghost btn-sm" href={patientsHref(slug, query, status, page + 1)}>
+                  {t("common.next")}
+                </Link>
+              ) : (
+                <span className="btn btn-ghost btn-sm" aria-disabled="true">
+                  {t("common.next")}
+                </span>
+              )}
+            </nav>
           </div>
         </div>
       )}

@@ -179,7 +179,7 @@ export function MembersPanel({
         ) : null}
       </div>
       <div className="table-card">
-        <table className="data-table">
+        <table className="data-table members-table">
           <thead>
             <tr>
               <th>{t("common.name")}</th>
@@ -190,48 +190,56 @@ export function MembersPanel({
             </tr>
           </thead>
           <tbody>
-            {members.map((member) => (
-              <tr key={member.id}>
-                <td>{member.name}</td>
-                <td>{member.email}</td>
-                <td>{roleLabel(messages, member.roleKey, member.roleName)}</td>
-                <td>
-                  <StatusPill status={member.status} messages={messages} />
-                </td>
-                <td>
-                  <div className="row">
-                    <details className="permission-details">
-                      <summary>{t("members.effective")}</summary>
-                      <ul>
-                        {(member.grants ?? []).map((grant) => (
-                          <li key={grant}>{translatePermission(messages, grant)}</li>
-                        ))}
-                      </ul>
-                    </details>
-                    {canAssign ? (
-                      <button className="btn btn-ghost btn-sm" type="button" onClick={() => setAssignId(member.id)}>
-                        {t("members.assign")}
-                      </button>
-                    ) : null}
-                    {canSuspend && member.status === "active" ? (
-                      <button className="btn btn-ghost btn-sm" type="button" onClick={() => setStatusId({ id: member.id, status: "suspended" })}>
-                        {t("members.suspend")}
-                      </button>
-                    ) : null}
-                    {canSuspend && member.status === "suspended" ? (
-                      <button className="btn btn-ghost btn-sm" type="button" onClick={() => setStatusId({ id: member.id, status: "active" })}>
-                        {t("members.restore")}
-                      </button>
-                    ) : null}
-                    {canResetAuthenticator && member.userId !== currentUserId && (isOwner || member.roleKey !== "owner") ? (
-                      <button className="btn btn-ghost btn-sm" type="button" onClick={() => setResetId(member.id)}>
-                        {t("members.resetAuthenticator")}
-                      </button>
-                    ) : null}
-                  </div>
-                </td>
-              </tr>
-            ))}
+            {members.map((member) => {
+              const canResetMember =
+                canResetAuthenticator && member.userId !== currentUserId && (isOwner || member.roleKey !== "owner");
+              return (
+                <tr key={member.id}>
+                  <td>{member.name}</td>
+                  <td>{member.email}</td>
+                  <td>{roleLabel(messages, member.roleKey, member.roleName)}</td>
+                  <td>
+                    <StatusPill status={member.status} messages={messages} />
+                  </td>
+                  <td className="member-actions-cell">
+                    <div className="member-actions">
+                      <details className="permission-details">
+                        <summary>{t("members.effective")}</summary>
+                        <ul>
+                          {(member.grants ?? []).map((grant) => (
+                            <li key={grant}>{translatePermission(messages, grant)}</li>
+                          ))}
+                        </ul>
+                      </details>
+                      <div className="member-action-buttons">
+                        {canAssign ? (
+                          <button className="btn btn-ghost btn-sm" type="button" onClick={() => setAssignId(member.id)}>
+                            {t("members.assign")}
+                          </button>
+                        ) : null}
+                        {canSuspend && member.status === "active" ? (
+                          <button className="btn btn-ghost btn-sm" type="button" onClick={() => setStatusId({ id: member.id, status: "suspended" })}>
+                            {t("members.suspend")}
+                          </button>
+                        ) : null}
+                        {canSuspend && member.status === "suspended" ? (
+                          <button className="btn btn-ghost btn-sm" type="button" onClick={() => setStatusId({ id: member.id, status: "active" })}>
+                            {t("members.restore")}
+                          </button>
+                        ) : null}
+                        {canResetMember ? (
+                          <button className="btn btn-ghost btn-sm" type="button" onClick={() => setResetId(member.id)}>
+                            {t("members.resetAuthenticator")}
+                          </button>
+                        ) : canResetAuthenticator ? (
+                          <span className="member-action-placeholder" aria-hidden="true" />
+                        ) : null}
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

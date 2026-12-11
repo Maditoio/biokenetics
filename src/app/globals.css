@@ -668,7 +668,21 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
   padding: var(--space-4) var(--space-6);
+}
+
+.table-pager {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.btn[aria-disabled="true"] {
+  opacity: 0.55;
+  pointer-events: none;
 }
 
 .pager {
@@ -1128,6 +1142,60 @@ textarea {
 
 .permission-details {
   width: 100%;
+}
+
+.members-table {
+  width: 100%;
+  min-width: 0;
+}
+
+.members-table th,
+.members-table td {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.members-table .member-actions-cell {
+  vertical-align: top;
+  min-width: 15rem;
+  width: 18rem;
+}
+
+.member-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.member-actions .permission-details {
+  width: auto;
+  max-width: 100%;
+}
+
+.member-action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  width: 100%;
+}
+
+.member-action-buttons .btn {
+  justify-content: flex-start;
+  white-space: nowrap;
+}
+
+.member-action-placeholder {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .members-table .member-actions-cell {
+    min-width: 12rem;
+    width: auto;
+  }
 }
 
 .permission-details summary {

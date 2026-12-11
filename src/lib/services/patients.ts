@@ -1,10 +1,11 @@
-import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { withTenant } from "../db/tenant";
 import { patients, practiceSettings } from "../db/schema";
 import { can, type Workspace } from "../access";
 import { AppError } from "../errors";
 import { writeAudit } from "../audit";
 import { decryptSecret, encryptSecret, lookupHash, validateSaId } from "../crypto";
+import type { Database } from "../db/client";
 import type { Permission } from "../permissions";
 
 export type PatientInput = {
@@ -76,49 +77,91 @@ function likePattern(value: string) {
   return `%${value.replace(/[\\%_]/g, "\\$&")}%`;
 }
 
+export const PATIENT_LIST_PAGE_SIZE = 20;
+
+function patientListFilters(workspace: Workspace, query: string, status: string): SQL[] {
+  const filters: SQL[] = [eq(patients.practiceId, workspace.practiceId)];
+  if (status === "archived") filters.push(eq(patients.status, "archived"));
+  else if (status !== "all") filters.push(eq(patients.status, "active"));
+  const q = query.trim().slice(0, 120);
+  if (q) {
+    const pattern = likePattern(q);
+    const digits = q.replace(/\s+/g, "");
+    const compact = likePattern(digits);
+    const clauses = [
+      ilike(patients.fileId, pattern),
+      ilike(patients.firstName, pattern),
+      ilike(patients.surname, pattern),
+      ilike(patients.phone, pattern),
+      ilike(patients.email, pattern),
+      ilike(patients.address, pattern),
+      sql`concat(${patients.firstName}, ' ', ${patients.surname}) ilike ${pattern}`,
+      sql`concat(${patients.surname}, ' ', ${patients.firstName}) ilike ${pattern}`,
+    ];
+    if (digits !== q) {
+      clauses.push(ilike(patients.phone, compact), ilike(patients.fileId, compact));
+    }
+    if (/^\d{13}$/.test(digits)) {
+      clauses.push(eq(patients.saIdLookup, lookupHash(workspace.practiceId, digits)));
+    }
+    filters.push(or(...clauses)!);
+  }
+  return filters;
+}
+
+async function auditPatientList(db: Database, workspace: Workspace) {
+  await writeAudit(db, {
+    practiceId: workspace.practiceId,
+    actorId: workspace.user.id,
+    action: "patient.read",
+    targetType: "patient_list",
+    outcome: "success",
+  });
+}
+
 export async function searchPatients(workspace: Workspace, query: string, status: string) {
   assertGrant(workspace, "patients.read");
   return withTenant({ practiceId: workspace.practiceId, userId: workspace.user.id }, async ({ db }) => {
-    const filters = [eq(patients.practiceId, workspace.practiceId)];
-    if (status === "archived") filters.push(eq(patients.status, "archived"));
-    else if (status !== "all") filters.push(eq(patients.status, "active"));
-    const q = query.trim().slice(0, 120);
-    if (q) {
-      const pattern = likePattern(q);
-      const digits = q.replace(/\s+/g, "");
-      const compact = likePattern(digits);
-      const clauses = [
-        ilike(patients.fileId, pattern),
-        ilike(patients.firstName, pattern),
-        ilike(patients.surname, pattern),
-        ilike(patients.phone, pattern),
-        ilike(patients.email, pattern),
-        ilike(patients.address, pattern),
-        sql`concat(${patients.firstName}, ' ', ${patients.surname}) ilike ${pattern}`,
-        sql`concat(${patients.surname}, ' ', ${patients.firstName}) ilike ${pattern}`,
-      ];
-      if (digits !== q) {
-        clauses.push(ilike(patients.phone, compact), ilike(patients.fileId, compact));
-      }
-      if (/^\d{13}$/.test(digits)) {
-        clauses.push(eq(patients.saIdLookup, lookupHash(workspace.practiceId, digits)));
-      }
-      filters.push(or(...clauses)!);
-    }
     const rows = await db
       .select()
       .from(patients)
-      .where(and(...filters))
-      .orderBy(desc(patients.createdAt))
+      .where(and(...patientListFilters(workspace, query, status)))
+      .orderBy(desc(patients.createdAt), desc(patients.id))
       .limit(200);
-    await writeAudit(db, {
-      practiceId: workspace.practiceId,
-      actorId: workspace.user.id,
-      action: "patient.read",
-      targetType: "patient_list",
-      outcome: "success",
-    });
+    await auditPatientList(db, workspace);
     return rows.map((row) => presentPatient(workspace, row));
+  });
+}
+
+export async function listPatients(
+  workspace: Workspace,
+  options: { query?: string; status: string; page?: number },
+) {
+  assertGrant(workspace, "patients.read");
+  return withTenant({ practiceId: workspace.practiceId, userId: workspace.user.id }, async ({ db }) => {
+    const filters = patientListFilters(workspace, options.query ?? "", options.status);
+    const where = and(...filters);
+    const counted = await db.select({ total: count() }).from(patients).where(where);
+    const total = Number(counted[0]?.total ?? 0);
+    const pageSize = PATIENT_LIST_PAGE_SIZE;
+    const pageCount = Math.max(1, Math.ceil(total / pageSize) || 1);
+    const requested = Number.isFinite(options.page) ? Math.trunc(options.page ?? 1) : 1;
+    const page = Math.min(Math.max(1, requested || 1), pageCount);
+    const rows = await db
+      .select()
+      .from(patients)
+      .where(where)
+      .orderBy(desc(patients.createdAt), desc(patients.id))
+      .limit(pageSize)
+      .offset((page - 1) * pageSize);
+    await auditPatientList(db, workspace);
+    return {
+      patients: rows.map((row) => presentPatient(workspace, row)),
+      total,
+      page,
+      pageSize,
+      pageCount,
+    };
   });
 }
 
