@@ -4,7 +4,7 @@ Staff records for independent biokinetics practices. Access is invite-only. Each
 
 The interface supports English and French, light and dark themes, and a user-controlled text size. Those preferences are changed in account settings after sign-in. Demonstration records are synthetic.
 
-WhatsApp reminders and patient booking can be configured for each practice. Until the WhatsApp credentials are saved, outbound messages are stored for review. The webhook path is `/api/whatsapp/webhook`. Due reminders can be sent from the WhatsApp page, and the hourly job at `/api/cron/whatsapp-reminders` uses `CRON_SECRET`.
+WhatsApp reminders and patient booking can be configured for each practice. Until the WhatsApp credentials are saved, outbound messages are stored for review. The webhook path is `/api/whatsapp/webhook`. The scheduled job at `/api/cron/whatsapp-reminders` runs once per day and uses `CRON_SECRET`. Staff can still send due reminders from the WhatsApp page.
 
 ## Local setup
 

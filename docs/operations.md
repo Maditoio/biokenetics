@@ -78,6 +78,8 @@ Patients book by messaging the practice number. The sender is matched to an acti
 
 When delivery credentials are missing, the application stores the outbound message and records the reminder without claiming that WhatsApp delivered it.
 
+The scheduled job at `/api/cron/whatsapp-reminders` runs once per day. Staff can still send due reminders from the WhatsApp page.
+
 The webhook address is the application origin followed by `/api/whatsapp/webhook`. In production, inbound posts are accepted only when an app secret is saved and the request signature matches. Booking replies ask for a date within the next 90 days, offer open times from the practice booking hours, and create the appointment only after the patient confirms. A patient can also list upcoming appointments or cancel one after confirmation.
 
 Outside production, the WhatsApp page can simulate an inbound message so staff can check the booking replies before the number is connected.
