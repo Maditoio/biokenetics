@@ -14,15 +14,20 @@ export const auth = betterAuth({
   secret: process.env.BETTER_AUTH_SECRET,
   baseURL: process.env.BETTER_AUTH_URL,
   trustedOrigins: async (request) => {
-    const origins = [process.env.BETTER_AUTH_URL, process.env.APP_BASE_URL].filter((value): value is string => Boolean(value));
-    if (process.env.APP_ENV !== "production" && request) {
-      const origin = request.headers.get("origin");
-      if (origin) {
-        try {
-          const url = new URL(origin);
-          if (url.hostname === "localhost" || url.hostname === "127.0.0.1") origins.push(origin);
-        } catch {
-          // Ignore malformed origin headers.
+    const origins = [process.env.BETTER_AUTH_URL, process.env.APP_BASE_URL]
+      .filter((value): value is string => Boolean(value))
+      .map((value) => value.replace(/\/$/, ""));
+    if (process.env.APP_ENV !== "production") {
+      origins.push("http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:3010", "http://127.0.0.1:3010");
+      if (request) {
+        const origin = request.headers.get("origin");
+        if (origin) {
+          try {
+            const url = new URL(origin);
+            if (url.hostname === "localhost" || url.hostname === "127.0.0.1") origins.push(origin);
+          } catch {
+            // Ignore malformed origin headers.
+          }
         }
       }
     }

@@ -11,9 +11,19 @@ function localOrigin(value: string | null) {
   return null;
 }
 
+function isLocalHostname(hostname: string) {
+  return hostname === "localhost" || hostname === "127.0.0.1";
+}
+
 export async function publicOrigin() {
   const configured = (process.env.APP_BASE_URL || "http://localhost:3000").replace(/\/$/, "");
   if (process.env.APP_ENV === "production") return configured;
+  try {
+    const configuredUrl = new URL(configured);
+    if (!isLocalHostname(configuredUrl.hostname)) return configured;
+  } catch {
+    return configured;
+  }
   const requestHeaders = await headers();
   const fromOrigin = localOrigin(requestHeaders.get("origin"));
   if (fromOrigin) return fromOrigin;

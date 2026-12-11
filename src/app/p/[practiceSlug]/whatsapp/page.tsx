@@ -23,7 +23,7 @@ export default async function WhatsAppPage({ params }: { params: Promise<{ pract
       slug={workspace.slug}
       canConfigure={can(workspace, "admin.settings.edit")}
       canSendDue={can(workspace, "appointments.edit") || can(workspace, "admin.settings.edit")}
-      webhookUrl={`${process.env.APP_BASE_URL ?? ""}/api/whatsapp/webhook`}
+      webhookUrl={`${(process.env.APP_BASE_URL ?? "").replace(/\/$/, "")}/api/whatsapp/webhook`}
       canSimulate={process.env.APP_ENV !== "production" && (can(workspace, "appointments.edit") || can(workspace, "admin.settings.edit"))}
       settings={settings}
       messages={activity.messages.map((message) => ({
