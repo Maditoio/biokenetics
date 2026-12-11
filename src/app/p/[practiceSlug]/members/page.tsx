@@ -1,5 +1,6 @@
 import { workspacePage, can } from "@/lib/page";
 import { listInvitations, listMembers, listRoles } from "@/lib/services/admin";
+import { practiceCanResetAuthenticator } from "@/lib/services/authenticator";
 import { MembersPanel } from "@/components/records-panels";
 import { Restricted } from "@/components/ui";
 import { translate } from "@/lib/i18n";
@@ -27,6 +28,8 @@ export default async function MembersPage({ params }: { params: Promise<{ practi
       canInvite={can(workspace, "admin.invite")}
       canAssign={can(workspace, "admin.assign_role")}
       canSuspend={can(workspace, "admin.suspend")}
+      canResetAuthenticator={practiceCanResetAuthenticator(workspace)}
+      currentUserId={workspace.user.id}
       isOwner={workspace.roleKey === "owner"}
     />
   );

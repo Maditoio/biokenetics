@@ -547,7 +547,13 @@
     "selfEscalation": "Vous ne pouvez pas attribuer un rôle dont vous ne détenez pas les autorisations.",
     "transfer": "Transférer la propriété",
     "transferTo": "Nouveau propriétaire",
-    "reason": "Motif de ce changement"
+    "reason": "Motif de ce changement",
+    "resetAuthenticator": "Réinitialiser l’authentificateur",
+    "resetAuthenticatorLead": "Cette action supprime l’enrôlement actuel de l’authentificateur et déconnecte les sessions existantes. La personne devra s’enrôler à nouveau avant un accès privilégié.",
+    "resetAuthenticatorConfirm": "Confirmer la réinitialisation de l’authentificateur",
+    "resetAuthenticatorConfirmRequired": "Confirmez la réinitialisation de l’authentificateur avant de continuer.",
+    "resetAuthenticatorSuccess": "L’authentificateur a été réinitialisé. La personne devra s’enrôler à nouveau.",
+    "resetAuthenticatorSelf": "Vous ne pouvez pas réinitialiser votre propre authentificateur depuis la gestion des membres."
   },
   "roles": {
     "title": "Rôles",
@@ -650,6 +656,8 @@
       "member.suspend": "Appartenance suspendue",
       "member.restore": "Appartenance rétablie",
       "member.transfer": "Propriété transférée",
+      "member.reset_authenticator": "Authentificateur réinitialisé",
+      "operator.reset_authenticator": "Authentificateur réinitialisé",
       "role.create": "Rôle créé",
       "role.update": "Autorisations du rôle mises à jour",
       "settings.update": "Paramètres mis à jour",
@@ -673,7 +681,22 @@
     "practiceCount": "Cabinets",
     "signedIn": "Connecté en tant que",
     "createLead": "Le premier titulaire reçoit une invitation après la création du cabinet.",
-    "practices": "Cabinets"
+    "practices": "Cabinets",
+    "resetAuthenticatorTitle": "Réinitialiser l’authentificateur",
+    "resetAuthenticatorLead": "Recherchez un utilisateur par nom ou e-mail, puis réinitialisez son authentificateur s’il ne peut pas se connecter.",
+    "searchUsers": "Trouver un utilisateur",
+    "searchPlaceholder": "Nom ou e-mail",
+    "searchPrompt": "Saisissez un nom ou un e-mail pour trouver un utilisateur.",
+    "noUsers": "Aucun utilisateur ne correspond à cette recherche.",
+    "mfaEnabled": "Authentificateur activé",
+    "mfaDisabled": "Authentificateur non activé",
+    "resetAuthenticator": "Réinitialiser l’authentificateur",
+    "resetAuthenticatorConfirm": "Confirmer la réinitialisation de l’authentificateur",
+    "resetAuthenticatorConfirmLead": "Cette action supprime l’enrôlement actuel de l’authentificateur et déconnecte les sessions existantes. La personne devra s’enrôler à nouveau avant un accès privilégié.",
+    "resetAuthenticatorConfirmRequired": "Confirmez la réinitialisation de l’authentificateur avant de continuer.",
+    "resetAuthenticatorSuccess": "L’authentificateur a été réinitialisé. La personne devra s’enrôler à nouveau.",
+    "resetAuthenticatorSelf": "Vous ne pouvez pas réinitialiser votre propre authentificateur depuis la console opérateur.",
+    "resetAuthenticatorSelfHint": "Vous ne pouvez pas réinitialiser votre propre authentificateur ici."
   },
   "permissions": {
     "patients.read": "Lire les données démographiques",

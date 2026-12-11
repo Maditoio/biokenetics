@@ -4,6 +4,7 @@ import { listPracticesForOperator } from "@/lib/services/admin";
 import { readPreferences } from "@/lib/preferences";
 import { getMessages, translate } from "@/lib/i18n";
 import { OperatorForm } from "@/components/operator-form";
+import { OperatorUserLookup } from "@/components/operator-users";
 import { formatDate } from "@/lib/format";
 
 export default async function OperatorPage() {
@@ -36,6 +37,7 @@ export default async function OperatorPage() {
         <p className="page-lead">{translate(messages, "operator.createLead")}</p>
         <OperatorForm />
       </div>
+      <OperatorUserLookup currentUserId={user.id} />
       <section className="stack">
         <h2 className="heading">{translate(messages, "operator.practices")}</h2>
         {practices.length === 0 ? <p className="muted">{translate(messages, "operator.empty")}</p> : null}

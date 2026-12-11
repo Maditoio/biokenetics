@@ -81,6 +81,12 @@ import {
   transferOwnership,
   updateSettings,
 } from "@/lib/services/admin";
+import {
+  resetMemberAuthenticator,
+  resetUserAuthenticatorAsOperator,
+  searchUsersForOperator,
+  type OperatorUserMatch,
+} from "@/lib/services/authenticator";
 import { createCredentialUser, findUserByEmail } from "@/lib/accounts";
 import { rateLimit } from "@/lib/rate-limit";
 
@@ -945,6 +951,19 @@ export async function membershipStatusAction(slug: string, membershipId: string,
   }
 }
 
+export async function resetMemberAuthenticatorAction(slug: string, membershipId: string, form: FormData): Promise<ActionResult> {
+  try {
+    const workspace = await requireWorkspace(slug);
+    if (!rateLimit(`mfa-reset:${workspace.user.id}`, 20, 60_000)) return { ok: false, error: "errors.rateLimited" };
+    if (text(form, "confirm") !== "yes") throw new AppError("members.resetAuthenticatorConfirmRequired");
+    await resetMemberAuthenticator(workspace, membershipId);
+    refresh(slug);
+    return { ok: true, message: "members.resetAuthenticatorSuccess" };
+  } catch (error) {
+    return fromError(error);
+  }
+}
+
 export async function transferOwnershipAction(slug: string, form: FormData): Promise<ActionResult> {
   try {
     await transferOwnership(await requireWorkspace(slug), text(form, "membershipId"), text(form, "reason"));
@@ -1056,6 +1075,33 @@ export async function updateSettingsAction(slug: string, form: FormData): Promis
     });
     refresh(slug);
     return { ok: true, message: "settings.saved" };
+  } catch (error) {
+    return fromError(error);
+  }
+}
+
+export async function searchOperatorUsersAction(query: string): Promise<OperatorUserMatch[]> {
+  try {
+    const current = await requireUser();
+    if (!(await isOperator(current.id))) return [];
+    if (!current.twoFactorEnabled) return [];
+    if (!rateLimit(`mfa-search:${current.id}`, 40, 60_000)) return [];
+    return await searchUsersForOperator(current.id, query);
+  } catch {
+    return [];
+  }
+}
+
+export async function resetOperatorAuthenticatorAction(userId: string, form: FormData): Promise<ActionResult> {
+  try {
+    const current = await requireUser();
+    if (!(await isOperator(current.id))) throw new AppError("operator.notOperator", 403);
+    if (!current.twoFactorEnabled) throw new AppError("errors.forbidden", 403);
+    if (!rateLimit(`mfa-reset:${current.id}`, 20, 60_000)) return { ok: false, error: "errors.rateLimited" };
+    if (text(form, "confirm") !== "yes") throw new AppError("operator.resetAuthenticatorConfirmRequired");
+    await resetUserAuthenticatorAsOperator(current.id, userId);
+    revalidatePath("/operator");
+    return { ok: true, message: "operator.resetAuthenticatorSuccess" };
   } catch (error) {
     return fromError(error);
   }

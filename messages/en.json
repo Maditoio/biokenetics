@@ -547,7 +547,13 @@
     "selfEscalation": "You cannot assign a role with grants you do not hold.",
     "transfer": "Transfer ownership",
     "transferTo": "New owner",
-    "reason": "Reason for this change"
+    "reason": "Reason for this change",
+    "resetAuthenticator": "Reset authenticator",
+    "resetAuthenticatorLead": "This removes the current authenticator enrollment and signs the person out of existing sessions. They must enroll again before privileged access.",
+    "resetAuthenticatorConfirm": "Confirm authenticator reset",
+    "resetAuthenticatorConfirmRequired": "Confirm the authenticator reset before continuing.",
+    "resetAuthenticatorSuccess": "The authenticator was reset. The person must enroll again.",
+    "resetAuthenticatorSelf": "You cannot reset your own authenticator from member management."
   },
   "roles": {
     "title": "Roles",
@@ -650,6 +656,8 @@
       "member.suspend": "Membership suspended",
       "member.restore": "Membership restored",
       "member.transfer": "Ownership transferred",
+      "member.reset_authenticator": "Authenticator reset",
+      "operator.reset_authenticator": "Authenticator reset",
       "role.create": "Role created",
       "role.update": "Role grants updated",
       "settings.update": "Settings updated",
@@ -673,7 +681,22 @@
     "practiceCount": "Practices",
     "signedIn": "Signed in as",
     "createLead": "The first owner receives an invitation after the practice is created.",
-    "practices": "Practices"
+    "practices": "Practices",
+    "resetAuthenticatorTitle": "Reset authenticator",
+    "resetAuthenticatorLead": "Search for a user by name or email, then reset their authenticator if they cannot sign in.",
+    "searchUsers": "Find a user",
+    "searchPlaceholder": "Name or email",
+    "searchPrompt": "Enter a name or email to find a user.",
+    "noUsers": "No users match this search.",
+    "mfaEnabled": "Authenticator enrolled",
+    "mfaDisabled": "Authenticator not enrolled",
+    "resetAuthenticator": "Reset authenticator",
+    "resetAuthenticatorConfirm": "Confirm authenticator reset",
+    "resetAuthenticatorConfirmLead": "This removes the current authenticator enrollment and signs the person out of existing sessions. They must enroll again before privileged access.",
+    "resetAuthenticatorConfirmRequired": "Confirm the authenticator reset before continuing.",
+    "resetAuthenticatorSuccess": "The authenticator was reset. The person must enroll again.",
+    "resetAuthenticatorSelf": "You cannot reset your own authenticator from the operator console.",
+    "resetAuthenticatorSelfHint": "You cannot reset your own authenticator here."
   },
   "permissions": {
     "patients.read": "Read patient demographics",

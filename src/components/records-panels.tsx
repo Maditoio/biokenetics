@@ -13,6 +13,7 @@ import {
   createRoleAction,
   inviteMemberAction,
   membershipStatusAction,
+  resetMemberAuthenticatorAction,
   revokeInvitationAction,
   transferOwnershipAction,
   updateSettingsAction,
@@ -141,15 +142,19 @@ export function MembersPanel({
   canInvite,
   canAssign,
   canSuspend,
+  canResetAuthenticator,
+  currentUserId,
   isOwner,
 }: {
   slug: string;
-  members: { id: string; name: string; email: string; status: string; roleId: string; roleKey: string; roleName: string; grants?: string[] }[];
+  members: { id: string; userId: string; name: string; email: string; status: string; roleId: string; roleKey: string; roleName: string; grants?: string[] }[];
   invitations: { id: string; email: string; acceptedAt: string | null; revokedAt: string | null }[];
   roles: { id: string; key: string; name: string }[];
   canInvite: boolean;
   canAssign: boolean;
   canSuspend: boolean;
+  canResetAuthenticator: boolean;
+  currentUserId: string;
   isOwner: boolean;
 }) {
   const t = useT();
@@ -157,7 +162,9 @@ export function MembersPanel({
   const [open, setOpen] = useState(false);
   const [assignId, setAssignId] = useState<string | null>(null);
   const [statusId, setStatusId] = useState<{ id: string; status: "active" | "suspended" } | null>(null);
+  const [resetId, setResetId] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
+  const resetMember = members.find((member) => member.id === resetId) ?? null;
   return (
     <>
       <div className="page-header">
@@ -214,6 +221,11 @@ export function MembersPanel({
                     {canSuspend && member.status === "suspended" ? (
                       <button className="btn btn-ghost btn-sm" type="button" onClick={() => setStatusId({ id: member.id, status: "active" })}>
                         {t("members.restore")}
+                      </button>
+                    ) : null}
+                    {canResetAuthenticator && member.userId !== currentUserId && (isOwner || member.roleKey !== "owner") ? (
+                      <button className="btn btn-ghost btn-sm" type="button" onClick={() => setResetId(member.id)}>
+                        {t("members.resetAuthenticator")}
                       </button>
                     ) : null}
                   </div>
@@ -283,6 +295,21 @@ export function MembersPanel({
             </select>
           </div>
           <Area label={t("members.reason")} name="reason" />
+        </ActionForm>
+      </Drawer>
+      <Drawer open={Boolean(resetId)} title={t("members.resetAuthenticator")} onClose={() => { setResetId(null); setDirty(false); }} dirty={dirty}>
+        <ActionForm
+          action={(form) => resetMemberAuthenticatorAction(slug, resetId ?? "", form)}
+          submitLabel={t("members.resetAuthenticatorConfirm")}
+          onDirty={() => setDirty(true)}
+          onSuccess={() => { setDirty(false); }}
+        >
+          <p>{t("members.resetAuthenticatorLead")}</p>
+          {resetMember ? <p>{resetMember.name}</p> : null}
+          <label className="row">
+            <input className="check" type="checkbox" name="confirm" value="yes" required />
+            {t("members.resetAuthenticatorConfirm")}
+          </label>
         </ActionForm>
       </Drawer>
       <Drawer open={Boolean(statusId)} title={statusId?.status === "suspended" ? t("members.suspend") : t("members.restore")} onClose={() => setStatusId(null)} dirty={dirty}>
